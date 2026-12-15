@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Vườn lời nhắn</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+  :root{
+    --ink:#354b3d; --muted:#718477; --cream:#fffaf0; --green:#719b5c;
+    --deep:#3d6848; --soil:#b98b61; --pink:#f28e9b; --yellow:#f3c96d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Nunito',system-ui,sans-serif;color:var(--ink);background:#dce9cf;min-height:100vh;overflow:hidden}
+  button,input{font:inherit}
+  .app{height:100svh;min-height:600px;display:flex;flex-direction:column;position:relative;isolation:isolate;background:linear-gradient(#d7e9d4 0%,#e8edcf 36%,#b7d18f 100%)}
+  .topbar{position:absolute;z-index:10;top:18px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+  .brand,.people{pointer-events:auto;background:#fffaf0eF;border:1px solid #ffffffaa;border-radius:18px;box-shadow:0 8px 24px #385b3520;backdrop-filter:blur(8px)}
+  .brand{padding:12px 17px;max-width:290px}
+  .brand small{display:block;font-size:10px;letter-spacing:2px;font-weight:900;color:#8a9a78;text-transform:uppercase}
+  .brand strong{font-size:19px;line-height:1.2}
+  .brand p{font-size:11px;margin:4px 0 0;color:#82917d}
+  .people{padding:9px 11px;display:flex;gap:6px;align-items:center}
+  .people span{font-size:11px;font-weight:900;color:#83917c;margin:0 5px}
+  .person{border:0;background:transparent;padding:7px 12px;border-radius:12px;color:#718477;font-size:12px;font-weight:900;cursor:pointer}
+  .person.active{background:#668b55;color:white;box-shadow:0 3px 8px #436a3c35}
+  .garden-wrap{position:relative;flex:1;overflow:hidden}
+  .garden{position:absolute;inset:-3% -4% 0;overflow:hidden;background:
+    radial-gradient(ellipse at 16% 18%,#f7edc5a6 0 7%,transparent 28%),
+    radial-gradient(ellipse at 82% 16%,#f7f2d7a0 0 8%,transparent 30%),
+    linear-gradient(160deg,#dce8c9 0%,#a9c888 45%,#7da765 100%)}
+  .sunbeam{position:absolute;left:-10%;top:-12%;width:70%;height:55%;background:linear-gradient(135deg,#fff8d7a8,transparent 65%);transform:rotate(-12deg);filter:blur(15px)}
+  .hill{position:absolute;border-radius:50%;filter:blur(1px);opacity:.8}
+  .hill.one{width:75%;height:35%;left:-12%;top:9%;background:#a6c28a}
+  .hill.two{width:80%;height:42%;right:-16%;top:2%;background:#91b77d}
+  .lawn{position:absolute;left:-8%;right:-8%;bottom:-20%;height:78%;border-radius:48% 52% 0 0/18% 20% 0 0;background:
+    radial-gradient(ellipse at 30% 18%,#d2d99b 0 1px,transparent 2px),
+    radial-gradient(ellipse at 70% 55%,#547f4c 0 1px,transparent 2px),
+    linear-gradient(165deg,#a9c77a,#7fa95e 58%,#608b51);background-size:31px 29px,37px 33px,auto;box-shadow:inset 0 18px 30px #557d4930}
+  .path{position:absolute;left:20%;top:43%;width:65%;height:75%;border-radius:50%;transform:rotate(-13deg);background:linear-gradient(90deg,#c9a477,#dfbd8c 50%,#b88e62);clip-path:polygon(31% 0,68% 0,100% 100%,0 100%);opacity:.88}
+  .path:after{content:"";position:absolute;inset:0;background:radial-gradient(#8e6848 1px,transparent 1.8px);background-size:25px 22px;opacity:.25}
+  .fence{position:absolute;top:19%;left:-2%;width:43%;height:13%;border-top:9px solid #9b7755;border-bottom:8px solid #9b7755;transform:rotate(-13deg);filter:drop-shadow(0 4px 2px #46603b40)}
+  .fence:before,.fence:after{content:"";position:absolute;top:-20px;width:13px;height:55px;border-radius:5px;background:#ad8760;box-shadow:0 2px 3px #5e694a55}
+  .fence:before{left:13%}.fence:after{left:48%}
+  .fence span{position:absolute;right:7%;top:-20px;width:13px;height:55px;border-radius:5px;background:#ad8760}
+  .tree{position:absolute;top:5%;right:5%;width:125px;height:180px}
+  .tree .trunk{position:absolute;bottom:0;left:48%;width:22px;height:90px;background:#97704f;border-radius:12px}
+  .tree .crown{position:absolute;top:0;left:0;width:130px;height:105px;border-radius:48% 52% 45% 50%;background:#67945c;box-shadow:inset 12px 8px #8eb477, inset -12px -10px #4e7d4e,0 7px 12px #426b3e55}
+  .tree .crown:after{content:"";position:absolute;inset:22px 12px 8px 42px;border-radius:50%;background:#7da86a}
+  .bush{position:absolute;width:100px;height:48px;border-radius:50%;background:#719e5e;box-shadow:inset 10px 6px #9cbd78,inset -8px -6px #4e804d,0 5px 5px #446b3d35}
+  .bush:before,.bush:after{content:"";position:absolute;width:48px;height:38px;top:-12px;border-radius:50%;background:#83ad69;box-shadow:inset -5px -4px #5c8a4e}
+  .bush:before{left:7px}.bush:after{right:5px;top:-7px}
+  .b1{left:5%;top:49%;transform:scale(.8)}.b2{right:5%;top:40%;transform:scale(1.1)}.b3{left:12%;bottom:8%;transform:scale(.7)}
+  .rock{position:absolute;width:36px;height:26px;background:linear-gradient(145deg,#b9c1ad,#7f8e7d);border-radius:48% 52% 35% 40%;box-shadow:inset 5px 3px #d3d7c5,0 5px 4px #4d6b4538}
+  .r1{left:9%;bottom:19%}.r2{right:15%;bottom:27%;transform:scale(1.3)}.r3{right:4%;top:56%;transform:scale(.75)}
+  .log{position:absolute;right:23%;top:31%;width:65px;height:17px;border-radius:10px;background:#a8754d;transform:rotate(25deg);box-shadow:inset 0 4px #c89568,0 4px 4px #536e4433}
+  .plot{position:absolute;left:50%;top:57%;width:min(76vw,760px);height:min(45vh,370px);transform:translate(-50%,-50%) rotate(-8deg);border-radius:48%;background:radial-gradient(ellipse,#8f704d35 0 45%,transparent 70%);pointer-events:none}
+  .flowers{position:absolute;inset:0;z-index:4}
+  .flower{position:absolute;width:76px;height:118px;transform:translate(-50%,-85%);cursor:pointer;filter:drop-shadow(0 5px 3px #385b352b);animation:grow .9s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 100%;transition:filter .2s}
+  .flower:hover{filter:drop-shadow(0 7px 5px #294e344f) brightness(1.05)}
+  .flower svg{width:100%;height:100%;overflow:visible}
+  @keyframes grow{0%{transform:translate(-50%,-85%) scale(.05);opacity:0}55%{transform:translate(-50%,-85%) scale(1.12)}100%{transform:translate(-50%,-85%) scale(1);opacity:1}}
+  @keyframes bloom{0%{transform:scale(.05) rotate(-30deg)}70%{transform:scale(1.18) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
+  .flower .petals{transform-origin:50% 48%;animation:bloom .75s .22s cubic-bezier(.2,.8,.2,1) both}
+  .flower .stem{stroke:#477b4b;stroke-width:4;stroke-linecap:round;fill:none}
+  .flower .leaf{fill:#75a95d;stroke:#4e854e;stroke-width:1}
+  .flower .center{stroke:#fff4bd;stroke-width:1.5}
+  .hint{position:absolute;z-index:5;bottom:118px;left:50%;transform:translateX(-50%);font-size:12px;color:#456442;background:#f9f7e5c9;border:1px solid #ffffff9c;border-radius:30px;padding:8px 15px;white-space:nowrap;box-shadow:0 4px 15px #385b3515}
+  .composer{z-index:12;position:relative;padding:14px max(18px,calc((100vw - 760px)/2)) 18px;background:linear-gradient(180deg,#f5f0d9e8,#fffaf0);border-top:1px solid #ffffffaa;box-shadow:0 -9px 30px #45623c20;backdrop-filter:blur(12px)}
+  .composer-inner{max-width:760px;margin:auto}
+  .composer label{font-size:11px;font-weight:900;letter-spacing:1.3px;color:#829175;text-transform:uppercase;display:block;margin:0 0 7px 5px}
+  .inputrow{display:flex;gap:9px}
+  .inputrow input{min-width:0;flex:1;border:1.5px solid #dce2c8;border-radius:15px;background:#fffefa;padding:14px 16px;outline:none;color:#405440;font-size:14px;box-shadow:inset 0 2px 4px #64794b0c}
+  .inputrow input:focus{border-color:#8eae70;box-shadow:0 0 0 3px #8eae7025}
+  .inputrow button{border:0;border-radius:15px;padding:0 22px;background:#648b54;color:white;font-weight:900;cursor:pointer;box-shadow:0 5px 12px #52784735;transition:.2s}
+  .inputrow button:hover{background:#4f7847;transform:translateY(-1px)}
+  .subline{font-size:10px;color:#9aa38d;margin:7px 4px 0;display:flex;justify-content:space-between}
+  .card-backdrop{position:fixed;inset:0;background:#243d2d55;z-index:20;display:none;align-items:center;justify-content:center;padding:20px}
+  .card-backdrop.show{display:flex}
+  .message-card{width:min(360px,100%);background:#fffaf0;border:5px solid #e8d9b4;border-radius:23px;padding:23px 23px 19px;box-shadow:0 18px 60px #1f3c2c55;position:relative;animation:cardin .25s ease-out}
+  @keyframes cardin{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+  .card-flower{font-size:30px;margin-bottom:5px}
+  .message-card h2{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#8c9a78;margin:0 0 12px}
+  .message-card blockquote{font-size:19px;font-weight:800;line-height:1.45;margin:0 0 18px;color:#40583f;overflow-wrap:anywhere}
+  .meta{border-top:1px dashed #d8d2b7;padding-top:12px;font-size:12px;color:#87917c;display:flex;justify-content:space-between;gap:10px}
+  .close{position:absolute;right:12px;top:10px;border:0;background:#eee9d8;border-radius:50%;width:30px;height:30px;cursor:pointer;color:#71816a;font-size:18px}
+  .toast{position:fixed;z-index:30;left:50%;top:90px;transform:translateX(-50%);background:#3e6545;color:#fff;padding:10px 17px;border-radius:30px;font-size:12px;font-weight:800;box-shadow:0 7px 20px #294b3455;opacity:0;pointer-events:none;transition:.25s}
+  .toast.show{opacity:1;top:100px}
+  @media(max-width:600px){
+    .topbar{top:12px;left:12px;right:12px;gap:8px;align-items:flex-start}
+    .brand{padding:9px 12px;max-width:175px}.brand strong{font-size:15px}.brand p{font-size:9px}
+    .people{padding:6px;gap:1px}.people span{display:none}.person{padding:8px 9px;font-size:10px}
+    .tree{right:-4%;transform:scale(.8);transform-origin:top right}
+    .fence{width:48%;top:22%}.plot{width:100vw;top:57%;height:42vh}
+    .flower{width:64px;height:100px}
+    .hint{bottom:111px;font-size:10px}
+    .composer{padding:12px 13px 15px}.inputrow button{padding:0 16px;font-size:12px}.inputrow input{font-size:13px;padding:13px}
+  }
+
+  /* Anime atmosphere: layered light, fine grain and wind motion */
+  .app{--sky-top:#d7e9d4;--sky-mid:#e8edcf;--grass-a:#a9c77a;--grass-b:#7fa95e;transition:background 1s ease}
+  .app[data-mood="day"]{background:linear-gradient(var(--sky-top),var(--sky-mid) 36%,#b7d18f)}
+  .app[data-mood="sunset"]{--sky-top:#efc6a0;--sky-mid:#f3d8a6;--grass-a:#b8ae70;--grass-b:#8b9960;background:linear-gradient(#e9b99b 0%,#f3d8a6 34%,#b6a879 100%)}
+  .app[data-mood="dusk"]{--sky-top:#8994b7;--sky-mid:#b4a5bd;--grass-a:#829a78;--grass-b:#58745f;background:linear-gradient(#8490b3 0%,#b4a5bd 36%,#71866d 100%)}
+  .app[data-mood="sunset"] .garden{filter:saturate(.94) sepia(.12)}
+  .app[data-mood="dusk"] .garden{filter:saturate(.78) brightness(.78) hue-rotate(9deg)}
+  .app[data-mood="sunset"] .sunbeam{opacity:.9;background:linear-gradient(135deg,#ffca8cbb,transparent 68%)}
+  .app[data-mood="dusk"] .sunbeam{opacity:.28;background:linear-gradient(135deg,#d6d5ff88,transparent 68%)}
+  .garden:after{content:"";position:absolute;inset:0;z-index:8;pointer-events:none;opacity:.12;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+    mix-blend-mode:soft-light}
+  .sunbeam{animation:sunDrift 17s ease-in-out infinite alternate;opacity:.72}
+  .light-ray{position:absolute;z-index:2;top:-18%;height:82%;width:13%;left:9%;pointer-events:none;
+    background:linear-gradient(180deg,#fff8d88c,transparent 82%);filter:blur(17px);transform:rotate(25deg);transform-origin:top center;opacity:.42;animation:rayMove 13s ease-in-out infinite alternate}
+  .ray-two{left:27%;width:8%;opacity:.24;animation-delay:-6s;animation-duration:19s}
+  @keyframes sunDrift{from{transform:translate(-2%,0) rotate(-14deg)}to{transform:translate(8%,4%) rotate(-8deg)}}
+  @keyframes rayMove{from{transform:rotate(19deg) translateX(-12px);opacity:.2}to{transform:rotate(29deg) translateX(24px);opacity:.48}}
+  #ambientCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+  .grass-layer{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+  .grass-tuft{position:absolute;width:28px;height:24px;transform-origin:50% 100%;animation:grassSway var(--duration,4s) ease-in-out var(--delay,0s) infinite alternate}
+  .grass-tuft i{position:absolute;bottom:0;left:50%;width:5px;height:var(--blade,17px);border-radius:100% 0 100% 0;background:linear-gradient(90deg,#477c4c,#a5c56d);transform-origin:bottom center;transform:rotate(var(--angle,-25deg))}
+  .grass-tuft i:nth-child(2){--angle:0deg;--blade:22px}
+  .grass-tuft i:nth-child(3){--angle:27deg;--blade:15px}
+  @keyframes grassSway{0%{transform:rotate(-5deg) skewX(-2deg)}100%{transform:rotate(7deg) skewX(3deg)}}
+  .tree .crown,.bush:before,.bush:after{animation:leafSway 5.7s ease-in-out infinite alternate;transform-origin:50% 85%}
+  .bush:after{animation-delay:-2.4s}.bush:before{animation-delay:-.9s}
+  @keyframes leafSway{from{transform:rotate(-1.8deg)}to{transform:rotate(2.4deg)}}
+  .flower{--sway:4s;animation:grow .9s cubic-bezier(.2,.8,.2,1) both,flowerSway var(--sway) ease-in-out 1s infinite alternate}
+  .flower:nth-child(2n){--sway:5.2s;animation-delay:0s,.7s}
+  .flower:nth-child(3n){--sway:4.6s;animation-delay:0s,1.6s}
+  @keyframes flowerSway{from{rotate:-1.8deg}to{rotate:2.2deg}}
+  .flower .petals{animation:bloom .75s .22s cubic-bezier(.2,.8,.2,1) both,petalBreath 4.2s 1.2s ease-in-out infinite alternate}
+  @keyframes petalBreath{from{scale:1}to{scale:1.045}}
+  .flower .leaf{transform-box:fill-box;transform-origin:0 100%;animation:leafFlutter 4.7s ease-in-out infinite alternate}
+  .flower .leaf:nth-of-type(2){animation-delay:-2s}
+  @keyframes leafFlutter{from{rotate:-5deg}to{rotate:7deg}}
+  .flower.selected{filter:drop-shadow(0 0 8px #fff5b9) drop-shadow(0 0 17px #ffe89b) drop-shadow(0 6px 4px #385b3544)}
+  .flower.selected:after{content:"";position:absolute;left:20%;right:20%;top:14%;height:45%;border-radius:50%;background:#fff3a9;filter:blur(18px);opacity:.36;z-index:-1;animation:haloPulse 2.4s ease-in-out infinite alternate}
+  @keyframes haloPulse{from{transform:scale(.8);opacity:.2}to{transform:scale(1.3);opacity:.52}}
+  .top-controls{pointer-events:auto;display:flex;flex-direction:column;gap:7px;align-items:flex-end}
+  .visual-controls{display:flex;gap:6px;padding:7px 9px;background:#fffaf0df;border:1px solid #ffffffaa;border-radius:14px;box-shadow:0 5px 18px #385b3515;backdrop-filter:blur(8px)}
+  .visual-controls label{display:flex;flex-direction:column;gap:2px;font-size:8px;letter-spacing:1px;font-weight:900;color:#87947c}
+  .visual-controls select{border:0;outline:0;background:#edf1df;color:#526a4d;border-radius:8px;padding:5px 8px;font:800 10px 'Nunito',sans-serif;cursor:pointer;max-width:112px}
+  .app.quality-low .light-ray,.app.quality-low .sunbeam{animation:none;filter:none}
+  .app.quality-low .garden:after{opacity:.045}
+  .app.quality-low .flower,.app.quality-low .flower .petals,.app.quality-low .grass-tuft,
+  .app.quality-low .tree .crown,.app.quality-low .bush:before,.app.quality-low .bush:after{animation-duration:8s}
+  .app.quality-low #ambientCanvas{opacity:.5}
+  @media(prefers-reduced-motion:reduce){.sunbeam,.light-ray,.grass-tuft,.flower,.flower .petals,.flower .leaf,.tree .crown,.bush:before,.bush:after{animation-duration:0.01ms!important;animation-iteration-count:1!important}}
+  @media(max-width:600px){
+    .topbar{right:10px;left:10px}.top-controls{gap:5px}
+    .visual-controls{padding:5px;gap:4px}.visual-controls select{font-size:9px;padding:4px 5px;max-width:90px}
+    .visual-controls label{font-size:7px}
+  }
+
+
+  /* Ownership, delete requests and petal dissolve */
+  .notice-toggle{pointer-events:auto;border:1px solid #ffffffaa;background:#fffaf0eF;color:#637c57;border-radius:13px;padding:7px 11px;font-size:10px;font-weight:900;cursor:pointer;box-shadow:0 5px 18px #385b3515}
+  .notice-toggle b{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:3px;border-radius:20px;background:#e99b8d;color:white}
+  .card-actions{display:flex;flex-direction:column;gap:9px;margin-top:16px}
+  .action-button{border:0;border-radius:12px;padding:11px 14px;font-size:12px;font-weight:900;cursor:pointer;transition:.18s}
+  .action-button.primary{background:#668b55;color:#fff;box-shadow:0 4px 10px #52784730}
+  .action-button.danger{background:#d98279;color:white}
+  .action-button.soft{background:#edf0df;color:#637b56}
+  .action-button:disabled{opacity:.5;cursor:not-allowed}
+  .reason-box{width:100%;min-height:65px;resize:vertical;border:1px solid #dce2c8;border-radius:11px;padding:10px 12px;background:#fffefa;color:#405440;font:600 12px 'Nunito',sans-serif;outline:none}
+  .action-note{font-size:11px;color:#8c987e;margin:0}
+  .notice-backdrop{position:fixed;inset:0;background:#243d2d55;z-index:21;display:none;align-items:flex-start;justify-content:flex-end;padding:76px 22px 20px}
+  .notice-backdrop.show{display:flex}
+  .notice-panel{width:min(390px,100%);max-height:calc(100vh - 100px);overflow:auto;background:#fffaf0;border:5px solid #e8d9b4;border-radius:22px;padding:22px 18px 18px;box-shadow:0 18px 60px #1f3c2c55;position:relative;animation:cardin .25s ease-out}
+  .notice-panel h2{font-size:15px;letter-spacing:1px;color:#526e4c;margin:0 35px 4px 0}
+  .notice-subtitle{font-size:11px;color:#91a087;margin:0 0 14px}
+  .notice-item{padding:12px;border:1px solid #e6e5d2;background:#fffdf5;border-radius:14px;margin:9px 0}
+  .notice-item strong{font-size:12px;color:#536e4d}
+  .notice-item p{font-size:12px;line-height:1.45;color:#687967;margin:6px 0}
+  .notice-item small{font-size:10px;color:#9aa38d}
+  .notice-buttons{display:flex;gap:7px;margin-top:10px}
+  .notice-buttons .action-button{flex:1;padding:9px 6px;font-size:10px}
+  .empty-notices{font-size:12px;color:#9aa38d;text-align:center;padding:24px 8px}
+  .flower{position:absolute}
+  .flower.disappearing{animation:flowerFade .95s ease-in forwards!important;pointer-events:none}
+  @keyframes flowerFade{0%{opacity:1;filter:brightness(1.15)}45%{opacity:.65;transform:translate(-50%,-85%) scale(.82) rotate(12deg);filter:blur(1px)}100%{opacity:0;transform:translate(-50%,-85%) scale(.25) rotate(35deg);filter:blur(7px)}}
+  .petal-particle{position:absolute;width:9px;height:14px;border-radius:90% 10% 90% 10%;z-index:8;pointer-events:none;animation:petalFall 1.1s ease-in forwards}
+  @keyframes petalFall{0%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}70%{opacity:.85}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.35)}}
+  @media(max-width:600px){
+    .notice-toggle{padding:6px 8px;font-size:9px}
+    .notice-backdrop{padding:100px 10px 12px}
+    .notice-panel{max-height:calc(100vh - 115px)}
+  }
+
+
+  /* Flower buttons must stay transparent: no white rectangular button face. */
+  .flowers .flower,
+  .flowers .flower:hover,
+  .flowers .flower:focus,
+  .flowers .flower:active {
+    appearance: none;
+    -webkit-appearance: none;
+    border: 0 !important;
+    outline: 0;
+    padding: 0 !important;
+    margin: 0;
+    background: transparent !important;
+    box-shadow: none;
+    color: inherit;
+    line-height: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .flowers .flower:focus-visible {
+    filter: drop-shadow(0 0 5px #fff4b5) drop-shadow(0 5px 3px #385b352b);
+  }
+  .flowers .flower svg {
+    display: block;
+    background: transparent !important;
+    overflow: visible;
+  }
+
+  /* Wind pivots around the stem base: the planting point stays in place. */
+  .flowers .flower {
+    transform-origin: 50% 100% !important;
+    will-change: rotate;
+    animation:
+      grow .9s cubic-bezier(.2,.8,.2,1) both,
+      gentlePlantSway 5.8s ease-in-out 1s infinite alternate !important;
+  }
+  .flowers .flower:nth-child(2n) {
+    animation-delay: 0s, -1.7s !important;
+    animation-duration: .9s, 6.6s !important;
+  }
+  .flowers .flower:nth-child(3n) {
+    animation-delay: 0s, -3.1s !important;
+    animation-duration: .9s, 5.1s !important;
+  }
+  @keyframes gentlePlantSway {
+    0% { rotate: -1.1deg; }
+    50% { rotate: .35deg; }
+    100% { rotate: 1.25deg; }
+  }
+  .flowers .flower .petals {
+    transform-origin: 50% 48%;
+  }
+  .flowers .flower .leaf {
+    transform-box: fill-box;
+    transform-origin: 0% 100%;
+    animation: leafFlutterSoft 4.3s ease-in-out infinite alternate;
+  }
+  .flowers .flower .leaf:nth-of-type(2) {
+    animation-delay: -2.1s;
+  }
+  @keyframes leafFlutterSoft {
+    from { rotate: -4deg; }
+    to { rotate: 5deg; }
+  }
+  .app.quality-low .flowers .flower {
+    animation-duration: .9s, 8s !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flowers .flower,
+    .flowers .flower .leaf {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+
+
+  /* Chỉ bông hoa vừa gieo mới trồi lên; hoa cũ giữ nguyên trạng thái. */
+  .flowers .flower {
+    animation: gentlePlantSway 5.8s ease-in-out infinite alternate !important;
+  }
+  .flowers .flower:nth-child(2n) {
+    animation-duration: 6.6s !important;
+    animation-delay: -1.7s !important;
+  }
+  .flowers .flower:nth-child(3n) {
+    animation-duration: 5.1s !important;
+    animation-delay: -3.1s !important;
+  }
+  .flowers .flower .petals {
+    animation: petalBreath 4.2s 1.2s ease-in-out infinite alternate !important;
+  }
+  .flowers .flower.newly-planted {
+    animation: grow .9s cubic-bezier(.2,.8,.2,1) both,
+               gentlePlantSway 5.8s ease-in-out 1s infinite alternate !important;
+  }
+  .flowers .flower.newly-planted .petals {
+    animation: bloom .75s .22s cubic-bezier(.2,.8,.2,1) both,
+               petalBreath 4.2s 1.2s ease-in-out infinite alternate !important;
+  }
+  .app.quality-low .flowers .flower { animation-duration: 8s !important; }
+  .app.quality-low .flowers .flower.newly-planted {
+    animation-duration: .9s, 8s !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flowers .flower, .flowers .flower.newly-planted,
+    .flowers .flower .petals, .flowers .flower .leaf {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+
+
+  .pinned-note{position:absolute;z-index:9;left:22px;top:145px;width:min(255px,42vw);padding:13px 15px 14px;background:#fff7dceF;border:1px solid #fff;border-radius:5px 15px 14px 14px;box-shadow:0 8px 22px #435b3530;transform:rotate(-1.2deg);color:#5d6748}
+  .pinned-note:before{content:'📌';position:absolute;top:-12px;left:13px;font-size:19px;filter:drop-shadow(0 2px 1px #0002)}
+  .pinned-note strong{display:block;font-size:10px;letter-spacing:1.3px;text-transform:uppercase;color:#9a8a57;margin:3px 0 5px}
+  .pinned-note p{margin:0;font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+  .pinned-edit{margin-top:8px;border:0;background:#e9e3c5;color:#69734f;border-radius:8px;padding:5px 9px;font-size:10px;font-weight:900;cursor:pointer}
+  .garden-stats{position:absolute;z-index:9;left:22px;bottom:18px;background:#fffaf0df;border:1px solid #ffffffaa;border-radius:13px;padding:8px 12px;font-size:11px;font-weight:900;color:#607a50;box-shadow:0 5px 18px #385b3515}
+  .auth-screen{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:20px;background:#263d2b88;backdrop-filter:blur(6px)}
+  .auth-screen.show{display:flex}.auth-box{width:min(390px,100%);padding:28px;background:#fffaf0;border:5px solid #e8d9b4;border-radius:24px;text-align:center;box-shadow:0 18px 60px #1f3c2c55}
+  .auth-box h2{margin:0 0 8px;color:#526e4c}.auth-box p{font-size:12px;line-height:1.6;color:#87917c}
+  .google-btn{width:100%;border:0;border-radius:13px;padding:13px;background:#668b55;color:white;font-weight:900;cursor:pointer}
+  .flower.owner-flower:before{content:'✦';position:absolute;right:4px;top:4px;z-index:3;background:#fff4bf;color:#9b7837;border-radius:50%;width:19px;height:19px;display:grid;place-items:center;font-size:12px;box-shadow:0 2px 5px #0002}
+  .flower.unread{filter:drop-shadow(0 0 6px #fff2a3) drop-shadow(0 0 13px #ffdc69)!important;animation:unreadPulse 1.5s ease-in-out infinite alternate,grow .9s both}
+  @keyframes unreadPulse{from{filter:drop-shadow(0 0 3px #fff2a3)}to{filter:drop-shadow(0 0 10px #fff2a3) drop-shadow(0 0 18px #ffdc69)}}
+  .reply-area{margin-top:15px;border-top:1px dashed #d8d2b7;padding-top:12px}
+  .reply-area h3{font-size:11px;letter-spacing:1px;color:#829175;margin:0 0 8px;text-transform:uppercase}
+  .reply-list{max-height:170px;overflow:auto;display:flex;flex-direction:column;gap:7px}
+  .reply-item{padding:8px 10px;border-radius:11px;background:#f0f2e4;font-size:11px;color:#5d6d55;line-height:1.45}
+  .reply-item.mine{background:#f8eadf;align-self:flex-end;max-width:92%}.reply-item strong{display:block;font-size:10px;color:#849171;margin-bottom:3px}
+  .reply-form{display:flex;gap:6px;margin-top:9px}.reply-form input{min-width:0;flex:1;border:1px solid #dce2c8;border-radius:10px;padding:9px;font:600 11px 'Nunito',sans-serif}
+  .reply-form button{border:0;border-radius:10px;background:#668b55;color:white;font-size:11px;font-weight:900;padding:0 12px;cursor:pointer}
+  .flower-count{font-size:11px;color:#8b967e;margin:8px 4px 0}
+  .owner-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .owner-tools button{border:0;border-radius:10px;background:#edf0df;color:#637b56;padding:7px 9px;font-size:10px;font-weight:900;cursor:pointer}
+  @media(max-width:600px){.pinned-note{left:12px;top:117px;width:min(190px,53vw);padding:10px 11px}.pinned-note p{font-size:10px}.garden-stats{left:12px;bottom:10px;font-size:10px}}
+
+</style>
+</head>
+<body>
+<div class="app" id="app" data-mood="day">
+  <header class="topbar">
+    <div class="brand"><small>little things, growing</small><strong>Vườn lời nhắn 🌱</strong><p>Mỗi lời gửi đi, một bông hoa ở lại.</p></div>
+    <div class="top-controls">
+      <div class="people" aria-label="Tài khoản hiện tại"><span id="accountLabel">CHƯA ĐĂNG NHẬP</span><button class="person active" id="profileButton" type="button">Tài khoản</button><button class="person" id="myGardenButton" type="button">Vườn của tôi</button><button class="person" id="shareButton" type="button">Chia sẻ</button></div>
+      <button class="notice-toggle" id="noticeToggle" type="button">✉ Yêu cầu thêm <b id="noticeCount">0</b></button>
+      <div class="visual-controls">
+        <label>ÁNH SÁNG
+          <select id="moodSelect" aria-label="Không khí khu vườn">
+            <option value="day">Ban ngày</option><option value="sunset">Chiều nắng</option><option value="dusk">Chạng vạng</option>
+          </select>
+        </label>
+        <label>ĐỒ HỌA
+          <select id="qualitySelect" aria-label="Mức đồ họa">
+            <option value="high">Cao</option><option value="low">Tiết kiệm</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </header>
+  <main class="garden-wrap" aria-label="Khu vườn">
+    <div class="garden">
+      <div class="sunbeam"></div><div class="light-ray ray-one"></div><div class="light-ray ray-two"></div><canvas id="ambientCanvas" aria-hidden="true"></canvas><div class="grass-layer" id="grassLayer" aria-hidden="true"></div><div class="hill one"></div><div class="hill two"></div>
+      <div class="tree"><div class="trunk"></div><div class="crown"></div></div>
+      <div class="fence"><span></span></div>
+      <div class="bush b1"></div><div class="bush b2"></div><div class="bush b3"></div>
+      <div class="path"></div><div class="lawn"></div>
+      <div class="rock r1"></div><div class="rock r2"></div><div class="rock r3"></div><div class="log"></div>
+      <div class="plot"></div>
+      <div class="flowers" id="flowers"></div>
+    </div>
+    <aside class="pinned-note"><strong>Thông báo ghim</strong><p id="pinnedText">Chào mừng bạn đến với khu vườn.</p><button class="pinned-edit" id="editPinned" type="button" hidden>Chỉnh sửa</button></aside><div class="garden-stats" id="gardenStats">🌼 0 bông hoa</div>
+    <div class="hint">✿ Chạm vào một bông hoa để đọc lời nhắn</div>
+  </main>
+  <footer class="composer">
+    <div class="composer-inner">
+      <label for="authorName">Gieo một lời nhắn mới</label>
+      <form class="inputrow" id="messageForm">
+        <input id="authorName" maxlength="32" placeholder="Tên của bạn (bắt buộc)" autocomplete="name" required style="max-width:155px;flex:0 0 155px" />
+        <input id="message" maxlength="180" placeholder="Hôm nay bạn muốn gửi điều gì vào khu vườn?" autocomplete="off" required />
+        <button type="submit">Gieo hoa ✿</button>
+      </form>
+      <div class="subline"><span id="plantingHint">Mỗi khách được trồng tối đa 5 bông.</span><span id="count">0 / 180</span></div>
+    </div>
+  </footer>
+</div>
+<div class="card-backdrop" id="backdrop">
+  <article class="message-card" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+    <button class="close" id="closeCard" aria-label="Đóng">×</button>
+    <div class="card-flower" id="cardFlower">🌼</div>
+    <h2 id="cardTitle">Một lời nhắn trong vườn</h2>
+    <blockquote id="cardMessage"></blockquote>
+    <div class="meta"><span id="cardAuthor"></span><span id="cardTime"></span></div>
+    <div class="reply-area"><h3>Trao đổi riêng với chủ vườn</h3><div class="reply-list" id="replyList"></div><form class="reply-form" id="replyForm"><input id="replyInput" maxlength="300" placeholder="Viết phản hồi riêng..." required><button type="submit">Gửi</button></form></div>
+    <div class="card-actions" id="cardActions"></div>
+  </article>
+</div>
+<div class="notice-backdrop" id="noticeBackdrop">
+  <section class="notice-panel" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
+    <button class="close" id="closeNotices" aria-label="Đóng">×</button>
+    <h2 id="noticeTitle">Yêu cầu trồng thêm</h2>
+    <p class="notice-subtitle">Khách muốn trồng thêm hoa sau 5 bông.</p>
+    <div id="noticeList" class="notice-list"></div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+<div class="auth-screen" id="authScreen"><div class="auth-box"><div style="font-size:42px">🌷</div><h2>Ghé thăm khu vườn</h2><p>Đăng nhập Google để gửi hoa, lưu tên người viết và quản lý khu vườn của bạn.</p><button class="google-btn" id="googleLogin">Đăng nhập bằng Google</button><p id="authHint">Lời nhắn trên hoa được công khai với mọi người. Phần trả lời chỉ chủ vườn và người gửi đọc được.</p></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  const SUPABASE_URL='https://cfaffmtvbilvskpjblqg.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY='sb_publishable_24-ngvmlE7Exexw1g0M3SA_J1HD6gHI';
+  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+  const $=id=>document.getElementById(id);
+  const toast=$('toast'), flowersEl=$('flowers'), form=$('messageForm'), input=$('message'), authorInput=$('authorName');
+  let session=null,user=null,garden=null,flowers=[],requests=[],selected=null,subscription=null;
+  const qs=new URLSearchParams(location.search); let gardenSlug=qs.get('garden');
+  const palettes=[['#f28e9b','#ffd0a8','#e96d83'],['#f4c85f','#ffe8a2','#e9a83e'],['#a9a0df','#d7c9f2','#8279c6'],['#f08fbd','#ffd1e2','#d85f9a'],['#e9a76d','#ffe0a4','#ce794c'],['#9bc7a1','#d5e8b0','#639b73'],['#83b8d9','#c9e9ef','#578eaf']];
+  const kinds=['round','point','bell','daisy','tulip']; const rand=(a,b)=>Math.random()*(b-a)+a;
+  function notify(t){toast.textContent=t;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2200)}
+  function flowerSVG(f){const [a,b,c]=f.colors||palettes[0];let petals='';const n=f.kind==='daisy'?10:(f.kind==='point'?6:8);for(let i=0;i<n;i++){const angle=360/n*i;if(f.kind==='bell')petals+=`<path d="M0 -7 C-17 -23 -20 -3 -12 7 Q0 15 12 7 C20 -3 17 -23 0 -7Z" transform="rotate(${angle})" fill="${a}" stroke="${c}"/>`;else petals+=`<ellipse cx="0" cy="-13" rx="${f.kind==='point'?6:8}" ry="${f.kind==='daisy'?13:11}" transform="rotate(${angle})" fill="${i%2?b:a}" stroke="${c}"/>`;}let bloom=`<g class="petals">${petals}<circle class="center" r="6" fill="#f7d36c"/></g>`;if(f.kind==='tulip')bloom=`<g class="petals"><path d="M-18 3 Q-20 -20 -8 -12 Q0 -28 8 -12 Q20 -20 18 3 Q0 18 -18 3Z" fill="${a}" stroke="${c}"/><path d="M-10 1 Q0 -4 10 1" fill="none" stroke="${b}" stroke-width="3"/></g>`;return `<svg viewBox="0 0 76 118" aria-hidden="true"><path class="stem" d="M38 112 Q${f.curve||28} 75 38 45"/><path class="leaf" d="M37 87 Q12 65 12 83 Q20 98 37 91Z"/><path class="leaf" d="M39 72 Q62 51 64 69 Q58 83 39 77Z"/> <g transform="translate(38 34) scale(${f.headScale||1})">${bloom}</g></svg>`;}
+  function mapFlower(r){const d=r.flower_data||{};return {...d,id:r.id,message:r.message,author:r.author,authorId:r.author_id,ownerId:r.owner_id,createdAt:r.created_at,readAt:r.read_at};}
+  async function ensureGarden(){
+    if(gardenSlug){let {data,error}=await db.from('gardens_v2').select('*').eq('slug',gardenSlug).maybeSingle();if(error)throw error;if(!data)throw new Error('Không tìm thấy khu vườn này.');garden=data;}
+    else {let {data,error}=await db.from('gardens_v2').select('*').eq('owner_id',user.id).maybeSingle();if(error)throw error;if(!data){const slug=crypto.randomUUID().replaceAll('-','').slice(0,12);const ins=await db.from('gardens_v2').insert({owner_id:user.id,slug,title:'Vườn lời nhắn'}).select().single();if(ins.error)throw ins.error;data=ins.data;}garden=data;gardenSlug=garden.slug;history.replaceState({},'',`${location.pathname}?garden=${garden.slug}`);}
+    $('app').querySelector('.brand strong').textContent=garden.title||'Vườn lời nhắn';
+    $('pinnedText').textContent=garden.pinned_notice||'Chào mừng bạn đến với khu vườn.';
+    $('editPinned').hidden=!user||garden.owner_id!==user.id;
+    $('accountLabel').textContent=!user?'KHÁCH':(garden.owner_id===user.id?'CHỦ VƯỜN':'ĐÃ ĐĂNG NHẬP');
+    $('profileButton').textContent=!user?'Đăng nhập':(user.user_metadata?.full_name||user.email?.split('@')[0]||'Tài khoản');
+  }
+  async function refresh(){
+    const [fr,rr]=await Promise.all([db.from('garden_flowers').select('*').eq('garden_id',garden.id).order('created_at'),db.from('planting_requests').select('*').eq('garden_id',garden.id).order('created_at')]);
+    if(fr.error)throw fr.error;if(rr.error)throw rr.error;flowers=fr.data.map(mapFlower);requests=rr.data;render();updateRequestBadge();
+  }
+  function render(){flowersEl.innerHTML='';flowers.forEach((f,i)=>{const el=document.createElement('button');el.type='button';el.className='flower'+(f.authorId===garden.owner_id?' owner-flower':'')+(user&&garden.owner_id===user.id&&!f.readAt?' unread':'');el.style.left=(f.x||50)+'%';el.style.top=(f.y||60)+'%';el.style.height=(f.height||118)+'px';el.style.width=(f.width||76)+'px';el.innerHTML=flowerSVG(f);el.setAttribute('aria-label','Hoa của '+f.author);el.addEventListener('click',()=>openFlower(f));flowersEl.appendChild(el);});$('gardenStats').textContent=`🌼 ${flowers.length} bông hoa`;}
+  async function openFlower(f){selected=f;$('cardMessage').textContent=f.message;$('cardAuthor').textContent=(f.authorId===garden.owner_id?'✦ Chủ vườn · ':'✎ ')+f.author;$('cardTime').textContent=new Date(f.createdAt).toLocaleString('vi-VN',{dateStyle:'medium',timeStyle:'short'});$('backdrop').classList.add('show');if(user&&(garden.owner_id===user.id||f.authorId===user.id))await loadReplies(f);else $('replyList').innerHTML='<div class="reply-item">Phần trao đổi riêng. Đăng nhập bằng Google và là chủ vườn hoặc người gửi hoa để xem.</div>';
+    if(user&&garden.owner_id===user.id&&!f.readAt){const {error}=await db.from('garden_flowers').update({read_at:new Date().toISOString()}).eq('id',f.id);if(!error){f.readAt=new Date().toISOString();render();}}
+    renderFlowerActions(f);
+  }
+  async function loadReplies(f){const list=$('replyList');list.innerHTML='<div class="reply-item">Đang tải phản hồi…</div>';const {data,error}=await db.from('flower_replies').select('*').eq('flower_id',f.id).order('created_at');if(error){list.innerHTML='<div class="reply-item">Không tải được phản hồi.</div>';return;}list.innerHTML='';if(!data.length)list.innerHTML='<div class="reply-item">Chưa có phản hồi. Đây là cuộc trò chuyện riêng giữa bạn và chủ vườn.</div>';data.forEach(r=>{const el=document.createElement('div');el.className='reply-item'+(r.author_id===user.id?' mine':'');const name=document.createElement('strong');name.textContent=r.author_name+' · '+new Date(r.created_at).toLocaleString('vi-VN',{dateStyle:'short',timeStyle:'short'});const msg=document.createElement('span');msg.textContent=r.message;el.append(name,msg);list.append(el);});list.scrollTop=list.scrollHeight;}
+  function renderFlowerActions(f){const box=$('cardActions');box.innerHTML='';const allowed=!!user&&(garden.owner_id===user.id||f.authorId===user.id);$('replyForm').style.display=allowed?'flex':'none';if(user&&garden.owner_id===user.id&&f.authorId!==user.id){const note=document.createElement('p');note.className='action-note';note.textContent='Bạn là chủ vườn. Phản hồi tại đây chỉ người gửi bông hoa này mới đọc được.';box.append(note);}}
+  $('replyForm').addEventListener('submit',async e=>{e.preventDefault();if(!selected)return;const msg=$('replyInput').value.trim();if(!msg)return;const {error}=await db.from('flower_replies').insert({flower_id:selected.id,garden_id:garden.id,author_id:user.id,author_name:authorInput.value.trim()||user.user_metadata?.full_name||'Người ghé thăm',message:msg});if(error){console.error(error);notify('Không gửi được phản hồi.');return;}$('replyInput').value='';await loadReplies(selected);notify('Đã gửi phản hồi riêng.');});
+  async function plant(message){if(!user){$('authScreen').classList.add('show');notify('Đăng nhập Google để gửi hoa nhé.');return;}const name=authorInput.value.trim();if(!name){notify('Bạn cần nhập tên trước khi gửi.');authorInput.focus();return;}const mine=flowers.filter(f=>f.authorId===user.id).length;if(garden.owner_id!==user.id&&mine>=5){const {data:pending}=await db.from('planting_requests').select('id').eq('garden_id',garden.id).eq('requester_id',user.id).eq('status','pending');if(pending?.length){notify('Bạn đã có yêu cầu đang chờ chủ vườn duyệt.');return;}const {error}=await db.from('planting_requests').insert({garden_id:garden.id,requester_id:user.id,requester_name:name,reason:'Mình muốn gửi thêm lời nhắn.'});if(error){notify('Không gửi được yêu cầu.');console.error(error);}else notify('Đã gửi yêu cầu trồng thêm cho chủ vườn.');return;}
+    const f={message,author:name,author_id:user.id,owner_id:garden.owner_id,garden_id:garden.id,flower_data:{x:rand(19,81),y:rand(52,88),height:rand(100,132),width:rand(65,82),headScale:rand(.88,1.12),curve:Math.round(rand(18,58)),kind:kinds[Math.floor(rand(0,kinds.length))],colors:palettes[Math.floor(rand(0,palettes.length))]}};
+    const {error}=await db.from('garden_flowers').insert(f);if(error){console.error(error);notify(error.message.includes('five')?'Bạn đã đạt giới hạn 5 bông.':'Chưa gieo được hoa.');return;}notify('Một bông hoa mới vừa nở!');await refresh();}
+  form.addEventListener('submit',async e=>{e.preventDefault();const msg=input.value.trim();if(!msg)return;await plant(msg);if(!msg||flowers.filter(f=>f.authorId===user.id).length<5||garden.owner_id===user.id)input.value='';$('count').textContent='0 / 180';});input.addEventListener('input',()=>$('count').textContent=input.value.length+' / 180');
+  function updateRequestBadge(){const n=requests.filter(r=>r.status==='pending'&&user&&garden.owner_id===user.id).length;$('noticeCount').textContent=n;$('noticeToggle').style.display=garden.owner_id===user.id?'block':'none';}
+  function renderRequests(){const list=$('noticeList');list.innerHTML='';const pending=requests.filter(r=>r.status==='pending');if(!pending.length){list.innerHTML='<div class="empty-notices">🌿 Chưa có yêu cầu nào.</div>';return;}pending.forEach(r=>{const item=document.createElement('article');item.className='notice-item';const title=document.createElement('strong');title.textContent=r.requester_name+' muốn trồng thêm hoa';const p=document.createElement('p');p.textContent=r.reason||'Xin phép gửi thêm lời nhắn.';const btns=document.createElement('div');btns.className='notice-buttons';[['approved','Đồng ý'],['rejected','Từ chối']].forEach(([status,label])=>{const b=document.createElement('button');b.className='action-button '+(status==='approved'?'primary':'soft');b.textContent=label;b.onclick=async()=>{const {error}=await db.from('planting_requests').update({status}).eq('id',r.id);if(error){notify('Không cập nhật được.');return;}await refresh();renderRequests();};btns.append(b);});item.append(title,p,btns);list.append(item);});}
+  $('noticeToggle').onclick=()=>{$('noticeBackdrop').classList.add('show');renderRequests();};$('closeNotices').onclick=()=>$('noticeBackdrop').classList.remove('show');$('closeCard').onclick=()=>$('backdrop').classList.remove('show');$('backdrop').onclick=e=>{if(e.target===$('backdrop'))$('backdrop').classList.remove('show')};$('noticeBackdrop').onclick=e=>{if(e.target===$('noticeBackdrop'))$('noticeBackdrop').classList.remove('show')};
+  $('editPinned').onclick=async()=>{const text=prompt('Nội dung thông báo ghim:',garden.pinned_notice||'');if(text===null)return;const {data,error}=await db.from('gardens_v2').update({pinned_notice:text.trim()}).eq('id',garden.id).select().single();if(error){notify('Không cập nhật được thông báo.');return;}garden=data;$('pinnedText').textContent=garden.pinned_notice||'Chào mừng bạn đến với khu vườn.';notify('Đã cập nhật thông báo ghim.');};
+  $('myGardenButton').onclick=()=>{location.href=location.pathname;};
+  $('shareButton').onclick=async()=>{const url=location.origin+location.pathname+'?garden='+garden.slug;try{await navigator.clipboard.writeText(url);notify('Đã sao chép link khu vườn.');}catch(_){prompt('Sao chép link khu vườn:',url);}};
+  $('profileButton').onclick=async()=>{if(!user){$('authScreen').classList.add('show');return;}if(confirm('Đăng xuất khỏi tài khoản Google?')){await db.auth.signOut();location.reload();}};
+  $('googleLogin').onclick=async()=>{const redirectTo=location.origin+location.pathname+(gardenSlug?'?garden='+gardenSlug:'');const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo}});if(error)notify('Không mở được đăng nhập Google: '+error.message);};
+  async function start(){try{const {data:{session:s}}=await db.auth.getSession();session=s;user=session?.user||null;if(!user&&!gardenSlug){$('authScreen').classList.add('show');return;}if(!user){$('accountLabel').textContent='KHÁCH';$('profileButton').textContent='Đăng nhập';}await ensureGarden();await refresh();db.channel('garden-v2-live').on('postgres_changes',{event:'*',schema:'public',table:'garden_flowers',filter:'garden_id=eq.'+garden.id},refresh).on('postgres_changes',{event:'*',schema:'public',table:'planting_requests',filter:'garden_id=eq.'+garden.id},refresh).on('postgres_changes',{event:'*',schema:'public',table:'flower_replies',filter:'garden_id=eq.'+garden.id},async()=>{if(selected)await loadReplies(selected);}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'gardens_v2',filter:'id=eq.'+garden.id},async()=>{const {data}=await db.from('gardens_v2').select('*').eq('id',garden.id).single();if(data){garden=data;$('pinnedText').textContent=data.pinned_notice||'';}}).subscribe();$('authScreen').classList.remove('show');}catch(e){console.error(e);$('authScreen').classList.add('show');$('authHint').textContent='Lỗi kết nối: '+e.message+' — kiểm tra SQL và cấu hình Supabase.';}}
+  db.auth.onAuthStateChange(()=>{setTimeout(()=>{if(!session)start();},0)});
+  $('moodSelect').addEventListener('change',e=>$('app').dataset.mood=e.target.value);$('qualitySelect').addEventListener('change',e=>$('app').classList.toggle('quality-low',e.target.value==='low'));
+  start();
+})();
+</script>
+</body>
+</html>
